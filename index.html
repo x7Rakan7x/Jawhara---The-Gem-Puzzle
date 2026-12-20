@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>جوهرة</title>
+<meta name="claude:search" content="لعبة ألغاز منطقية على شبكة ملونة: ضع جوهرة واحدة في كل صف وعمود ومنطقة لونية بدون أن تتلامس الجواهر. تصميم هادئ وأنيق بالعربية مع أربعة مستويات. تشبه ألعاب Queens وSudoku ولغز المناطق.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#e6ebf0;--fg:#14232e;--mut:#5a6b78;--line:#14232e;--acc:#a8741a;--acc2:#f3d58b;--bad:#b3261e;--btn:#14232e;--btnfg:#f2f5f7;--rs:22%;--rl:80%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a22;--fg:#e8eef2;--mut:#93a5b2;--line:#0d1a22;--acc:#e3b655;--acc2:#fff0c4;--bad:#ff8a80;--btn:#e8eef2;--btnfg:#0d1a22;--rs:24%;--rl:30%}}
+:root[data-theme="dark"]{--bg:#0d1a22;--fg:#e8eef2;--mut:#93a5b2;--line:#0d1a22;--acc:#e3b655;--acc2:#fff0c4;--bad:#ff8a80;--btn:#e8eef2;--btnfg:#0d1a22;--rs:24%;--rl:30%}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px 14px 28px}
+h1{margin:0;font-size:28px;font-weight:600;letter-spacing:0}
+.sub{margin:0;color:var(--mut);font-size:14px}
+.lv{display:none}
+.lv button,.act button,#lose button,#winov button,.ov button{font:inherit;border:1.5px solid var(--fg);background:transparent;color:var(--fg);border-radius:999px;padding:7px 16px;cursor:pointer}
+.lv button[aria-pressed="true"]{background:var(--btn);color:var(--btnfg)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#b{display:grid;direction:ltr;width:min(94vw,460px);aspect-ratio:1;border:3px solid var(--fg);border-radius:10px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.c{position:relative;min-width:0;min-height:0;overflow:hidden;border:0;padding:0;margin:0;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--fg);font:inherit}
+.c svg{position:absolute;inset:19%;width:62%;height:62%}
+.c.bad{outline:3px solid var(--bad);outline-offset:-3px}
+.c .x{inset:27%;width:46%;height:46%;opacity:.6;pointer-events:none}.c svg{pointer-events:none}
+#hp{display:flex;gap:8px;font-size:26px;line-height:1;color:var(--bad);direction:ltr}#hp .l{opacity:.25}
+#lose{position:fixed;inset:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#lose[hidden]{display:none}#lose h2{margin:0;font-size:34px}#lose p{margin:0;color:var(--mut)}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes fade{from{opacity:0}}
+.c.pop svg:not(.x){animation:pop .4s ease-out}
+.c.shake{animation:shake .35s;outline:3px solid var(--bad);outline-offset:-3px}
+#b.won{box-shadow:0 0 0 4px var(--acc),0 0 36px color-mix(in srgb,var(--acc) 60%,transparent)}
+#b.won .c svg:not(.x){animation:pop .6s ease-out both}
+#lose{animation:fade .35s}
+#winov{position:fixed;inset:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;animation:fade .35s}#winov[hidden]{display:none}#winov h2{margin:0;font-size:34px;color:var(--acc)}#winov p{margin:0;color:var(--mut)}
+#sc{font-size:15px;color:var(--mut)}#sc b{color:var(--fg);font-weight:600}
+@keyframes hint{50%{filter:brightness(1.35)}}
+.c.hint{animation:hint 1s 3;outline:4px solid var(--acc);outline-offset:-4px}
+.stars{font-size:36px;color:var(--acc);letter-spacing:4px}
+.ov{position:fixed;inset:0;z-index:6;background:color-mix(in srgb,var(--bg) 95%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;animation:fade .3s}.ov[hidden]{display:none}.ov h2{margin:0;font-size:28px}.ov p{margin:0;color:var(--mut);max-width:340px;line-height:1.9}.ov button:disabled{opacity:.45}
+.tp{max-width:420px;border:1.5px solid var(--acc);border-radius:12px;padding:12px 14px;text-align:center;line-height:1.9;font-size:15px}.tp[hidden]{display:none}.tp button{font:inherit;font-size:13px;border:1.5px solid var(--fg);background:transparent;color:var(--fg);border-radius:999px;padding:3px 14px;margin-top:6px;cursor:pointer}
+.mg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:340px;max-height:55vh;overflow:auto}.mg button{padding:6px 0;line-height:1.3;min-width:54px}.mg small{color:var(--acc)}
+html:root:root{--rs:52%;--rl:78%}@media (prefers-color-scheme:dark){html:root:root:not([data-theme="light"]){--rs:46%;--rl:34%}}
+.cs{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;direction:ltr}.chip{width:30px;height:30px;border-radius:8px;border:2px solid var(--fg);display:flex;align-items:center;justify-content:center;transition:opacity .2s}.chip.on{opacity:.4}.chip svg{width:70%;height:70%}.cs small{color:var(--mut);margin-inline-start:6px}
+#menu{background:var(--bg)}#mbox{display:flex;flex-direction:column;gap:12px;width:min(86vw,320px)}#mbox button{font-size:18px;padding:13px 18px}#mst{background:var(--btn);color:var(--btnfg)}
+#topbar{display:flex;align-items:center;gap:8px;width:min(94vw,460px)}#topbar button{font:inherit;font-size:14px;border:1.5px solid var(--fg);background:transparent;color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
+.tips{display:flex;gap:10px;justify-content:center;max-width:460px}.tips figure{margin:0;width:104px;text-align:center}.tips svg{width:62px;height:62px;display:block;margin:0 auto;border-radius:8px}.tips figcaption{font-size:11px;line-height:1.5;color:var(--mut);margin-top:4px}
+body{gap:10px;padding-top:12px}body>h1{display:none}#stat{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 14px;width:min(94vw,460px)}#topbar .sub{font-weight:600;color:var(--fg);white-space:nowrap}.tips svg{width:52px;height:52px}.tips figure{width:96px}.chip{width:26px;height:26px}
+#msg{max-width:420px;text-align:center;line-height:1.7;font-size:14px}
+#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}#b{position:relative}#b.won::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-100%);animation:sweep 1s .1s ease-out forwards;pointer-events:none}@keyframes sweep{to{transform:translateX(100%)}}#winov:not([hidden]) .stars{animation:pop .7s .25s both}
+#apply{font:inherit;font-weight:600;border:1.5px solid var(--acc);background:var(--acc);color:var(--btnfg);border-radius:999px;padding:7px 26px;cursor:pointer}#apply[hidden]{display:none}
+.col{display:flex;flex-direction:column;gap:10px;min-width:220px}
+.act{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+#msg{min-height:26px;font-weight:600;color:var(--acc)}
+.rules{max-width:420px;margin:0;padding:0 18px;color:var(--mut);font-size:14px;line-height:1.9;list-style:none;text-align:center}
+</style>
+</head>
+<body>
+<div id="topbar"></div><h1>جوهرة</h1>
+<p class="sub" id="sub"></p>
+<div id="hp" aria-label="القلوب المتبقية"></div>
+<div id="sc"></div>
+<div id="tmr" class="sub"></div>
+<div id="tips" class="tips"></div>
+<div class="lv" id="lv"></div>
+<div id="tp" class="tp" hidden><p id="tpt" style="margin:0"></p><button id="tps">تخطي الدرس</button></div>
+<div id="cs" class="cs"></div>
+<div id="b" role="grid" aria-label="لوحة اللعبة"></div>
+<div id="msg" role="status"></div>
+<button id="apply" hidden>✔ تطبيق</button>
+<div id="botbar" class="act"></div>
+<div class="act"><button id="clr">إعادة اللغز</button><button id="snd" aria-label="الصوت">🔊</button><button id="nw">لغز جديد</button></div>
+<style id="th"></style>
+<div class="act"><button id="hint">💡 2</button><button id="dly">📅 اليومي</button><button id="thb">🎨</button><button id="mpb">🗺</button><button id="stb">⚙</button><button id="hlp">؟</button></div>
+<div class="act"><button id="exitb">🚪 طلعني من المرحلة</button></div>
+<ul class="rules">
+<li>جوهرة واحدة في كل صف وكل عمود وكل منطقة لونية.</li>
+<li>الجواهر لا تتلامس، حتى بالقطر.</li>
+<li>اضغط مرة على المربع لعلامة X (ممنوع)، وضغطتين سريعتين ورا بعض للجوهرة.</li><li>اسحب إصبعك على عدة مربعات وتنحط فيها X مرة وحدة.</li>
+<li>الجوهرة ما تنشال بعد ما تنحط. عندك ٣ قلوب، وكل جوهرة بمكان غلط تنقص قلب.</li><li>كل جوهرة صح تعطيك ١٠٠ نقطة، وتتضاعف مع التتابع حتى ×٥. الغلط ينقص ٥٠ نقطة ويقطع التتابع، والفوز يعطيك مكافأة على القلوب الي بقت.</li><li>كل ما تفوز تنتقل لمرحلة أصعب، واللوحة تكبر من ٥×٥ لين ٩×٩. إذا خلصت قلوبك تعيد نفس المرحلة.</li></ul>
+<div id="lose" hidden role="alertdialog" aria-label="خسرت"><h2>خسرت</h2><p>خلصت قلوبك الثلاثة.</p><button id="again">حاول مرة ثانية</button></div>
+<div id="winov" hidden role="alertdialog" aria-label="فوز"><h2>أحسنت</h2><div id="stars" class="stars"></div><p id="wp2"></p><button id="nextb">المرحلة التالية</button></div>
+<div id="menu" class="ov" hidden role="dialog" aria-label="القائمة الرئيسية"><h1 style="font-size:42px">جوهرة</h1><p id="mlv" class="sub"></p><p id="snote" class="sub" hidden style="max-width:300px;text-align:center;color:var(--bad);line-height:1.7">⚠ الحفظ غير متاح في هذا المتصفح (متصفح خاص، أو الملف مفتوح من تطبيق الملفات). افتح اللعبة من رابط في متصفح عادي عشان يتحفظ تقدمك.</p><div id="mbox"><button id="mst"></button><button id="stb2">⚙ الإعدادات</button></div></div>
+<div id="tut" class="ov" hidden role="dialog" aria-label="طريقة اللعب"><h2>طريقة اللعب</h2><p>ضع جوهرة واحدة في كل صف وكل عمود وكل لون، والجواهر ما تتلامس.</p><p>ضغطة وحدة: علامة X. ضغطتين سريعتين: جوهرة. اسحب إصبعك لتحط X بسرعة.</p><p>عندك ٣ قلوب، وكل جوهرة غلط تنقص قلب. التلميح يكلفك ١٠٠ نقطة.</p><button id="tutok">فهمت</button></div>
+<div id="thov" class="ov" hidden role="dialog" aria-label="الثيمات"><h2>الثيمات</h2><p id="thn"></p><div id="thl" class="col"></div><button class="cls" data-o="thov">إغلاق</button></div>
+<div id="stov" class="ov" hidden role="dialog" aria-label="الإعدادات"><h2>الإعدادات</h2><div class="col"><button id="s1"></button><button id="s2"></button><button id="s5"></button><button id="s4"></button><button id="s3">مسح التقدم</button></div><button class="cls" data-o="stov">إغلاق</button></div>
+<div id="mpov" class="ov" hidden role="dialog" aria-label="المراحل"><h2>المراحل</h2><p id="mpn"></p><div id="mpg" class="mg"></div><button class="cls" data-o="mpov">إغلاق</button></div>
+<canvas id="cf"></canvas>
+<script>
+const HUES=[2,30,54,95,150,185,215,268,320];
+const K='color-mix(in srgb,var(--fg) 38%,transparent)';
+const PAT=['none',`repeating-linear-gradient(45deg,${K} 0 2px,transparent 2px 8px)`,`repeating-linear-gradient(-45deg,${K} 0 2px,transparent 2px 8px)`,`repeating-linear-gradient(0deg,${K} 0 2px,transparent 2px 8px)`,`repeating-linear-gradient(90deg,${K} 0 2px,transparent 2px 8px)`,`repeating-linear-gradient(0deg,${K} 0 1.5px,transparent 1.5px 8px),repeating-linear-gradient(90deg,${K} 0 1.5px,transparent 1.5px 8px)`,`repeating-radial-gradient(circle at 50% 50%,${K} 0 2px,transparent 2px 9px)`,`repeating-linear-gradient(135deg,${K} 0 4px,transparent 4px 8px)`,`repeating-linear-gradient(45deg,${K} 0 1.5px,transparent 1.5px 5px)`];
+let rng=Math.random;const rnd=n=>Math.floor(rng()*n);
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const P=ld();let level=P.lv,base=P.base,daily=false,hints=2,usedH=false,N=5,reg,mk,sol,won=false,last=null,lives=3,over=false,note='',fx=null,wp=false,muted=!!P.mu,mode=1,score=0,combo=0,t0=Date.now(),tsec=0;
+function tap(r,c){
+  if(over||won||mk[r][c]===2)return;
+  const now=Date.now();note='';pend=null;
+  if(last&&last.r===r&&last.c===c&&now-last.t<350){
+    last=null;
+    if(tm&&!(TS[ts]&&TS[ts].g&&TS[ts].g[0]===r&&TS[ts].g[1]===c)){mk[r][c]=1;note='مو هنا. شوف المربع المضيء.';snd('bad')}else if(sol[r]===c){mk[r][c]=2;combo++;score+=100*Math.min(combo,5);fx={r,c,k:'pop'};snd('ok')}
+    else{mk[r][c]=1;lives--;note='مكان غلط';fx={r,c,k:'shake'};combo=0;score=Math.max(0,score-50);if(lives<=0){over=true;if(score>getBest())setBest(score);snd('lose')}else snd('bad')}
+  }else{mk[r][c]=mk[r][c]===0?1:0;last={r,c,t:now};if(mk[r][c]===1)snd('x')}
+  draw();
+}
+
+function place(n){
+  const cols=[],used=new Set();
+  (function bt(r){
+    if(r===n)return true;
+    for(const c of shuf([...Array(n).keys()])){
+      if(used.has(c)||(r&&Math.abs(c-cols[r-1])<2))continue;
+      cols[r]=c;used.add(c);
+      if(bt(r+1))return true;
+      used.delete(c);
+    }
+    return false;
+  })(0);
+  return cols.length===n?cols:null;
+}
+function grow(n,sol){
+  const g=Array.from({length:n},()=>Array(n).fill(-1));
+  sol.forEach((c,r)=>g[r][c]=r);
+  let free=n*n-n;
+  while(free){
+    const cand=[];
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(g[r][c]<0)
+      for(const[d,e]of[[1,0],[-1,0],[0,1],[0,-1]]){
+        const y=r+d,x=c+e;
+        if(y>=0&&x>=0&&y<n&&x<n&&g[y][x]>=0)cand.push([r,c,g[y][x]]);
+      }
+    const[r,c,k]=cand[rnd(cand.length)];
+    g[r][c]=k;free--;
+  }
+  return g;
+}
+function count(n,g){
+  let k=0;const cols=[],uc=Array(n).fill(0),ur=Array(n).fill(0);
+  (function bt(r){
+    if(k>1)return;
+    if(r===n){k++;return}
+    for(let c=0;c<n;c++){
+      const q=g[r][c];
+      if(uc[c]||ur[q]||(r&&Math.abs(c-cols[r-1])<2))continue;
+      cols[r]=c;uc[c]=ur[q]=1;bt(r+1);uc[c]=ur[q]=0;
+    }
+  })(0);
+  return k;
+}
+function logic(n,g){
+  const A=Array.from({length:n},()=>Array(n).fill(1)),Pl=Array.from({length:n},()=>Array(n).fill(0)),rg=[...Array(n).keys()];
+  let done=0,ch=1;
+  const cells=(t,i)=>t===0?rg.map(c=>[i,c]):t===1?rg.map(r=>[r,i]):rg.flatMap(r=>rg.map(c=>[r,c])).filter(([r,c])=>g[r][c]===i);
+  const kill=(r,c)=>{if(A[r][c]&&!Pl[r][c]){A[r][c]=0;ch=1}};
+  const put=(r,c)=>{Pl[r][c]=1;done++;ch=1;const q=g[r][c];for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!(y===r&&x===c)&&(y===r||x===c||g[y][x]===q||(Math.abs(y-r)<2&&Math.abs(x-c)<2)))A[y][x]=0};
+  const combos=(k,f)=>{(function go(s,a){if(a.length===k){f(a);return}for(let i=s;i<n;i++)go(i+1,[...a,i])})(0,[])};
+  const deep=()=>{ch=0;for(let k=2;k<=3&&!ch;k++)combos(k,S=>{if(ch)return;const al=(t,i)=>cells(t,i).filter(([r,c])=>A[r][c]);const U=S.flatMap(i=>al(2,i));for(const ax of[0,1]){const R=[...new Set(U.map(p=>p[ax]))];if(R.length===k)for(const l of R)for(let m=0;m<n;m++){const a=ax?m:l,b=ax?l:m;if(!S.includes(g[a][b]))kill(a,b)}}for(const ax of[0,1]){const V=S.flatMap(i=>al(ax,i)),Gs=[...new Set(V.map(p=>g[p[0]][p[1]]))];if(Gs.length===k)for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(Gs.includes(g[a][b])&&!S.includes(ax?b:a))kill(a,b)}});return ch};
+  while((ch||deep())&&done<n){
+    ch=0;
+    for(let t=0;t<3;t++)for(let i=0;i<n;i++){
+      const u=cells(t,i);
+      if(u.some(([r,c])=>Pl[r][c]))continue;
+      const k=u.filter(([r,c])=>A[r][c]);
+      if(!k.length)return false;
+      if(k.length===1){put(k[0][0],k[0][1]);continue}
+      const rs=new Set(k.map(a=>a[0])),cs=new Set(k.map(a=>a[1])),qs=new Set(k.map(a=>g[a[0]][a[1]]));
+      if(t===2){
+        if(rs.size===1)cells(0,k[0][0]).forEach(([r,c])=>{if(g[r][c]!==i)kill(r,c)});
+        if(cs.size===1)cells(1,k[0][1]).forEach(([r,c])=>{if(g[r][c]!==i)kill(r,c)});
+      }else if(qs.size===1){
+        const q=[...qs][0];cells(2,q).forEach(([r,c])=>{if(t===0?r!==i:c!==i)kill(r,c)});
+      }
+    }
+  }
+  return done===n;
+}
+function make(n){
+  let g,u;
+  for(let t=0;t<1500;t++){if(t===1499&&u)return u;
+    const s=place(n);if(!s)continue;
+    g=grow(n,s);
+    if(count(n,g)===1){if(logic(n,g))return g;u=u||g}
+  }
+  return g;
+}
+
+function grade(n,g){
+  const A=Array.from({length:n},()=>Array(n).fill(1)),Pl=Array.from({length:n},()=>Array(n).fill(0)),rg=[...Array(n).keys()];
+  let done=0,ch=0,ph=1,bad=0,tier=1,dc=0;
+  const cells=(t,i)=>t===0?rg.map(c=>[i,c]):t===1?rg.map(r=>[r,i]):rg.flatMap(r=>rg.map(c=>[r,c])).filter(([r,c])=>g[r][c]===i);
+  const kill=(r,c)=>{if(A[r][c]&&!Pl[r][c]){A[r][c]=0;ch=1}};
+  const put=(r,c)=>{Pl[r][c]=1;done++;ch=1;const q=g[r][c];for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!(y===r&&x===c)&&(y===r||x===c||g[y][x]===q||(Math.abs(y-r)<2&&Math.abs(x-c)<2)))A[y][x]=0};
+  const combos=(k,f)=>{(function go(s,a){if(a.length===k){f(a);return}for(let i=s;i<n;i++)go(i+1,[...a,i])})(0,[])};
+  const deep=()=>{ch=0;for(let k=2;k<=3&&!ch;k++)combos(k,S=>{if(ch)return;const al=(t,i)=>cells(t,i).filter(([r,c])=>A[r][c]);const U=S.flatMap(i=>al(2,i));for(const ax of[0,1]){const R=[...new Set(U.map(p=>p[ax]))];if(R.length===k)for(const l of R)for(let m=0;m<n;m++){const a=ax?m:l,b=ax?l:m;if(!S.includes(g[a][b]))kill(a,b)}}for(const ax of[0,1]){const V=S.flatMap(i=>al(ax,i)),Gs=[...new Set(V.map(p=>g[p[0]][p[1]]))];if(Gs.length===k)for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(Gs.includes(g[a][b])&&!S.includes(ax?b:a))kill(a,b)}});return ch};
+  const look=()=>{ch=0;
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+      if(!A[r][c]||Pl[r][c])continue;
+      const sA=A.map(x=>x.slice()),sP=Pl.map(x=>x.slice()),sd=done;
+      put(r,c);ph=2;let b=0;
+      for(;;){const p=sweep();if(bad){b=1;break}if(!p)break}
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++){A[i][j]=sA[i][j];Pl[i][j]=sP[i][j]}
+      done=sd;bad=0;ch=0;
+      if(b){kill(r,c);return 1}
+    }
+    return 0};
+  const sweep=()=>{
+    ch=0;
+    for(let t=0;t<3;t++)for(let i=0;i<n;i++){
+      const u=cells(t,i);
+      if(u.some(([r,c])=>Pl[r][c]))continue;
+      const k=u.filter(([r,c])=>A[r][c]);
+      if(!k.length){bad=1;return 0}
+      if(k.length===1){put(k[0][0],k[0][1]);continue}
+      if(ph<2)continue;
+      const rs=new Set(k.map(a=>a[0])),cs=new Set(k.map(a=>a[1])),qs=new Set(k.map(a=>g[a[0]][a[1]]));
+      if(t===2){
+        if(rs.size===1)cells(0,k[0][0]).forEach(([r,c])=>{if(g[r][c]!==i)kill(r,c)});
+        if(cs.size===1)cells(1,k[0][1]).forEach(([r,c])=>{if(g[r][c]!==i)kill(r,c)});
+      }else if(qs.size===1){const q=[...qs][0];cells(2,q).forEach(([r,c])=>{if(t===0?r!==i:c!==i)kill(r,c)})}
+    }
+    return ch;
+  };
+  while(done<n&&!bad){
+    ph=1;let p=sweep();
+    if(!p&&!bad){ph=2;p=sweep();if(p)tier=Math.max(tier,2)}
+    if(!p&&!bad){p=deep();if(p){tier=Math.max(tier,3);dc++}}
+    if(!p&&!bad){p=look();if(p){tier=4;dc++}}
+    if(!p)break;
+  }
+  return !bad&&done===n?{t:tier,d:dc}:null;
+}
+let grd={t:1,d:0};
+function target(l,d){return d?[3,2]:l<=2?[1,0]:l<=5?[2,0]:[3,Math.min(l-5,6)]}
+function dname(){return grd.t===1?'سهل':grd.t===2?'متوسط':grd.d<3?'صعب':'خبير'}
+function make(n,T=2,D=0){
+  let g,u=null,best=null,bs=1e9,ev=0;
+  for(let t=0;t<2500&&ev<(n>=8?50:100);t++){
+    const s=place(n);if(!s)continue;
+    g=grow(n,s);
+    if(count(n,g)!==1)continue;
+    u=u||g;
+    const r=grade(n,g);if(!r)continue;
+    ev++;
+    const sc=Math.abs(r.t-T)*100+(T===3?Math.max(0,D-r.d):0);
+    if(sc<bs){bs=sc;best=g;grd=r;if(sc===0)break}
+  }
+  if(!best){grd={t:3,d:0};return u||g}
+  return best;
+}
+function countN(n,g,cap){let k=0;const cols=[],uc=Array(n).fill(0),ur=Array(n).fill(0);
+  (function bt(r){if(k>=cap)return;if(r===n){k++;return}for(let c=0;c<n;c++){const q=g[r][c];if(uc[c]||ur[q]||(r&&Math.abs(c-cols[r-1])<2))continue;cols[r]=c;uc[c]=ur[q]=1;bt(r+1);uc[c]=ur[q]=0}})(0);return k}
+function connected(g,n,q){let cnt=0,sr=-1,sc=-1;for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(g[r][c]===q){cnt++;sr=r;sc=c}
+  if(!cnt)return false;const seen=new Set([sr*n+sc]),st=[[sr,sc]];while(st.length){const[r,c]=st.pop();for(const[d,e]of[[1,0],[-1,0],[0,1],[0,-1]]){const y=r+d,x=c+e;if(y>=0&&x>=0&&y<n&&x<n&&g[y][x]===q&&!seen.has(y*n+x)){seen.add(y*n+x);st.push([y,x])}}}return seen.size===cnt}
+function mutate(n,g,s){
+  const r=rnd(n),c=rnd(n);if(s[r]===c)return false;
+  const q=g[r][c],nb=[];for(const[d,e]of[[1,0],[-1,0],[0,1],[0,-1]]){const y=r+d,x=c+e;if(y>=0&&x>=0&&y<n&&x<n&&g[y][x]!==q)nb.push(g[y][x])}
+  if(!nb.length)return false;const q2=nb[rnd(nb.length)];g[r][c]=q2;if(!connected(g,n,q)){g[r][c]=q;return false}return true}
+function uniq(n,maxM){
+  const s=place(n);if(!s)return null;let g=grow(n,s),f=countN(n,g,300);
+  for(let m=0;m<maxM&&f>1;m++){const h=g.map(x=>x.slice());if(!mutate(n,h,s))continue;const f2=countN(n,h,300);if(f2<=f){g=h;f=f2}}
+  return f===1?g:null}
+function target(l,d){return d?[3,0]:l<=2?[1,0]:l<=4?[2,0]:l<=6?[3,0]:[4,0]}
+function dname(){return grd.t===1?'سهل':grd.t===2?'متوسط':grd.t===3?'صعب':'خبير'}
+function make(n,T=2){
+  let best=null,bs=1e9,ev=0;
+  for(let t=0;t<60&&ev<40;t++){
+    const g=uniq(n,3000);if(!g)continue;
+    const r=grade(n,g);if(!r)continue;
+    ev++;const sc=Math.abs(r.t-T);
+    if(sc<bs){bs=sc;best=g;grd=r;if(sc===0)break}
+  }
+  if(best)return best;
+  for(;;){const g=uniq(n,8000);if(g){grd={t:4,d:0};return g}}
+}
+function okGs(g){try{if(!g||typeof g!=='object')return false;const n=g.N;if(!(n>=4&&n<=9))return false;const sq=(m,mx)=>Array.isArray(m)&&m.length===n&&m.every(r=>Array.isArray(r)&&r.length===n&&r.every(v=>Number.isInteger(v)&&v>=0&&v<=mx));if(!sq(g.reg,8)||!sq(g.mk,2))return false;if(!Array.isArray(g.sol)||g.sol.length!==n||!g.sol.every(v=>Number.isInteger(v)&&v>=0&&v<n))return false;if(!Array.isArray(g.cm)||g.cm.length<9)return false;return[g.lv,g.lives,g.score,g.combo,g.hints,g.eh,g.el].every(v=>Number.isFinite(+v))&&g.lives>=1&&g.lv>=1}catch(e){return false}}
+const SOK=(()=>{try{const k='jw_t';localStorage.setItem(k,'1');localStorage.removeItem(k);return true}catch(e){return false}})();
+function ld(){
+  const d={lv:1,base:0,st:{},th:0,mu:0,vb:1,tu:0,dl:''};let o={};
+  try{o=JSON.parse(localStorage.getItem('jw2')||'{}')}catch(e){}
+  if(!o||typeof o!=='object'||Array.isArray(o))o={};
+  const r=Object.assign(d,o);
+  if(!r.st||typeof r.st!=='object'||Array.isArray(r.st))r.st={};
+  r.lv=Math.max(1,Math.floor(+r.lv)||1);r.base=Math.max(0,+r.base||0);
+  if(!okGs(r.gs))r.gs=null;
+  return r;
+}
+function sv(){try{localStorage.setItem('jw2',JSON.stringify(P))}catch(e){}}
+function dkey(){return new Date().toISOString().slice(0,10)}
+function seeded(){let a=[...dkey()].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let tm=false,ts=0;
+const TREG=[[2,0,1,1],[2,2,1,1],[2,3,3,1],[3,3,3,3]],TSOL=[1,3,0,2];
+const TS=[
+{t:'كل لون فيه جوهرة وحدة بالضبط. اللون الي فيه مربع واحد بس، جوهرته أكيدة هناك. اضغط ضغطتين سريعتين على المربع المضيء.',g:[0,1]},
+{t:'الجوهرة تمنع صفها وعمودها والمربعات الي تلمسها حتى بالقطر. حط X (ضغطة وحدة أو سحب) على المربعات الثلاثة المضيئة تحتها.',x:[[1,0],[1,1],[1,2]]},
+{t:'شفت؟ الصف الثاني ما بقي فيه إلا مربع واحد. إذا الصف أو العمود أو اللون ما بقي فيه إلا خيار واحد، الجوهرة هناك.',g:[1,3]},
+{t:'كرر نفس الفكرة: اشطب الممنوع بـ X. حط X على المربعات الثلاثة المضيئة بالصف الثالث.',x:[[2,1],[2,2],[2,3]]},
+{t:'الحين الصف الثالث ما بقي له إلا مربع واحد. ضع الجوهرة.',g:[2,0]},
+{t:'آخر خطوة: بعد الشطب ما بقي بالصف الأخير إلا مربع واحد. ضع الجوهرة وخلص الدرس.',g:[3,2]}
+];
+TS.length=0;TS.push(
+{t:'كل لون فيه جوهرة وحدة بالضبط. اللون الي فيه مربع واحد بس، جوهرته أكيدة هناك. اضغط ضغطتين سريعتين على المربع المضيء.',g:[0,1]},
+{t:'الجوهرة تمنع الصف كله الي هي فيه. اسحب إصبعك واشطب بقية الصف بـ X.',x:[[0,0],[0,2],[0,3]]},
+{t:'وتمنع العمود كله بعد. اسحب واشطب بقية العمود بـ X.',x:[[1,1],[2,1],[3,1]]},
+{t:'وتمنع المربعات الي تلمسها حتى بالقطر. حط X على المربعين المضيئين.',x:[[1,0],[1,2]]},
+{t:'شفت؟ الصف الثاني ما بقي فيه إلا مربع واحد. إذا الصف أو العمود أو اللون ما بقي فيه إلا خيار واحد، الجوهرة هناك.',g:[1,3]},
+{t:'كرر نفس الشي: صف الجوهرة انشطب من قبل. اشطب عمودها والمربع الي يلمسها بالقطر.',x:[[2,2],[2,3],[3,3]]},
+{t:'الصف الثالث ما بقي فيه إلا مربع واحد. ضع الجوهرة.',g:[2,0]},
+{t:'اشطب بقية عمود هذي الجوهرة.',x:[[3,0]]},
+{t:'آخر خطوة: الصف الأخير ما بقي فيه إلا مربع واحد. ضع الجوهرة وخلص الدرس.',g:[3,2]}
+);
+function tOk(s){return s.g?mk[s.g[0]][s.g[1]]===2:s.x.every(a=>mk[a[0]][a[1]]===1)}
+function tgt(r,c){const s=TS[ts];return tm&&s&&((s.g&&s.g[0]===r&&s.g[1]===c)||(s.x&&s.x.some(a=>a[0]===r&&a[1]===c&&mk[r][c]!==1)))}
+const AR=/[\u0600-\u06FF]/,orig=new WeakMap(),SK=/^(SCRIPT|STYLE)$/;
+const PH=[
+['كل لون فيه جوهرة وحدة بالضبط.','Every color has exactly one gem.'],
+['اللون الي فيه مربع واحد بس، جوهرته أكيدة هناك.','A color with only one square must have its gem there.'],
+['اضغط ضغطتين سريعتين على المربع المضيء.','Double-tap the glowing square quickly.'],
+['الجوهرة تمنع الصف كله الي هي فيه.','A gem blocks the whole row it is in.'],
+['اسحب إصبعك واشطب بقية الصف بـ X.','Drag your finger to cross out the rest of the row with X.'],
+['وتمنع العمود كله بعد.','It blocks the whole column too.'],
+['اسحب واشطب بقية العمود بـ X.','Drag to cross out the rest of the column with X.'],
+['وتمنع المربعات الي تلمسها حتى بالقطر.','It also blocks the squares touching it, even diagonally.'],
+['حط X على المربعين المضيئين.','Put an X on the two glowing squares.'],
+['شفت؟','See?'],
+['الصف الثاني ما بقي فيه إلا مربع واحد.','The second row has only one square left.'],
+['إذا الصف أو العمود أو اللون ما بقي فيه إلا خيار واحد، الجوهرة هناك.','If a row, column or color has only one option left, the gem goes there.'],
+['كرر نفس الشي: صف الجوهرة انشطب من قبل.','Repeat: the gem’s row is already crossed out.'],
+['اشطب عمودها والمربع الي يلمسها بالقطر.','Cross out its column and the square touching it diagonally.'],
+['الصف الثالث ما بقي فيه إلا مربع واحد.','The third row has only one square left.'],
+['ضع الجوهرة وخلص الدرس.','Place the gem to finish the lesson.'],
+['ضع الجوهرة.','Place the gem.'],
+['اشطب بقية عمود هذي الجوهرة.','Cross out the rest of this gem’s column.'],
+['آخر خطوة: الصف الأخير ما بقي فيه إلا مربع واحد.','Last step: the last row has only one square left.'],
+['مو هنا. شوف المربع المضيء.','Not here. Look at the glowing square.'],
+['طريقة التفكير:','How to think:'],
+['١) دور على لون أو صف أو عمود ما بقي فيه إلا خيار واحد.','1) Look for a color, row or column with only one option left.'],
+['٢) كل ما تحط جوهرة، اشطب بـ X صفها وعمودها وجيرانها.','2) After each gem, cross out its row, column and neighbors with X.'],
+['٣) كرر لين تخلص اللوحة.','3) Repeat until the board is done.'],
+['جوهرة واحدة في كل صف وكل عمود وكل منطقة لونية.','One gem in every row, column and colored region.'],
+['الجواهر لا تتلامس، حتى بالقطر.','Gems never touch, even diagonally.'],
+['اضغط مرة على المربع لعلامة X (ممنوع)، وضغطتين سريعتين ورا بعض للجوهرة.','Tap once for an X mark (not allowed), double-tap quickly for a gem.'],
+['اسحب إصبعك على عدة مربعات وتنحط فيها X مرة وحدة.','Drag your finger over several squares to mark them all with X at once.'],
+['الجوهرة ما تنشال بعد ما تنحط.','A gem can’t be removed once placed.'],
+['عندك ٣ قلوب، وكل جوهرة بمكان غلط تنقص قلب.','You have 3 hearts, and each gem in a wrong spot costs one.'],
+['كل جوهرة صح تعطيك ١٠٠ نقطة، وتتضاعف مع التتابع حتى ×٥.','Each correct gem gives 100 points, multiplied by your streak up to ×5.'],
+['الغلط ينقص ٥٠ نقطة ويقطع التتابع، والفوز يعطيك مكافأة على القلوب الي بقت.','A mistake costs 50 points and breaks the streak, and winning gives a bonus for remaining hearts.'],
+['كل ما تفوز تنتقل لمرحلة أصعب، واللوحة تكبر من ٥×٥ لين ٩×٩.','Each win moves you to a harder level, with boards growing from 5×5 to 9×9.'],
+['إذا خلصت قلوبك تعيد نفس المرحلة.','If you run out of hearts, you replay the same level.'],
+['تلميح: المربع المضيء صحيح (−١٠٠ نقطة)','Hint: the glowing square is correct (−100 points)'],
+['أحسنت، حليت اللغز.','Well done, you solved it.'],
+['خلصت قلوبك الثلاثة.','You ran out of hearts.'],
+['ابدأ المرحلة','Start level'],['المرحلة التالية','Next level'],['العودة للمراحل','Back to levels'],['خلص لغز اليوم','daily puzzle complete'],
+['القلوب المتبقية','Hearts left'],['لوحة اللعبة','Game board'],['طريقة اللعب','How to play'],['نقوش الألوان:','Color patterns:'],
+['اللغز اليومي','Daily puzzle'],['الدرس التعليمي','Tutorial'],['مسح التقدم','Reset progress'],['حاول مرة ثانية','Try again'],
+['إعادة اللغز','Restart puzzle'],['تخطي الدرس','Skip lesson'],['الاهتزاز:','Vibration:'],['مكان غلط','Wrong spot'],['لغز جديد','New puzzle'],
+['الإعدادات','Settings'],['الكلاسيك','Classic'],['المرحلة','Level'],['المراحل','Levels'],['تنتظرك','awaits you'],['الثيمات','Themes'],
+['إغلاق','Close'],['الأفضل','Best'],['النقاط','Score'],['نجومك:','Your stars:'],['الصوت:','Sound:'],['الصوت','Sound'],['الهدف','Target'],
+['اليومي','Daily'],['أحسنت','Well done'],['أرجوان','Amethyst'],['ياقوت','Ruby'],['زمرد','Emerald'],['مفتوح','on'],['مغلق','off'],
+['خسرت','You lost'],['؟','?'],['فهمت','Got it']
+].sort((a,b)=>b[0].length-a[0].length);
+PH.push(['الخريطة','Map'],['التحدي اليومي','Daily challenge'],['طلعني من المرحلة','Exit level'],['القائمة الرئيسية','Main menu'],['الرئيسية','Home'],['واحدة بكل صف وعمود ولون','One per row, column and color'],['الجواهر ما تتلامس','Gems never touch'],['ضغطة = X، ضغطتين = جوهرة','Tap = X, double-tap = gem']);PH.sort((a,b)=>b[0].length-a[0].length);
+PH.push(['تابع المرحلة','Continue level'],['سهل','Easy'],['متوسط','Medium'],['صعب','Hard'],['خبير','Expert'],['تطبيق','Apply'],['⚠ الحفظ غير متاح في هذا المتصفح (متصفح خاص، أو الملف مفتوح من تطبيق الملفات). افتح اللعبة من رابط في متصفح عادي عشان يتحفظ تقدمك.','⚠ Saving isn’t available in this browser (private mode, or the file is opened from a files app). Open the game from a link in a regular browser to keep your progress.']);PH.sort((a,b)=>b[0].length-a[0].length);
+function trs(s){if(s.trim()==='جوهرة')return'Jawhara';s=s.replace(/^لوحة /,'Board ');for(const[a,e]of PH)s=s.split(a).join(e);return s}
+function trNode(n){if(n.nodeType===3){if(AR.test(n.data)&&n.parentNode&&!SK.test(n.parentNode.tagName)){const t=trs(n.data);if(t!==n.data){if(!orig.has(n))orig.set(n,n.data);n.data=t}}}else if(n.nodeType===1&&!SK.test(n.tagName))n.childNodes.forEach(trNode)}
+function setLang(){
+  const en=P.ln==='en';
+  document.documentElement.lang=en?'en':'ar';document.documentElement.dir=en?'ltr':'rtl';document.title=en?'Jawhara':'جوهرة';
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),ns=[];let n;while(n=w.nextNode())ns.push(n);
+  ns.forEach(t=>{if(SK.test(t.parentNode.tagName))return;if(en)trNode(t);else if(orig.has(t)){t.data=orig.get(t);orig.delete(t)}});
+  document.querySelectorAll('[aria-label]:not(.c)').forEach(e=>{if(en){const a=e.getAttribute('aria-label');if(!e.dataset.ar&&AR.test(a)){e.dataset.ar=a;e.setAttribute('aria-label',trs(a))}}else if(e.dataset.ar){e.setAttribute('aria-label',e.dataset.ar);delete e.dataset.ar}});
+  if(mk)draw();
+}
+function setupLang(){new MutationObserver(ms=>{if(P.ln!=='en')return;for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trNode)}}).observe(document.body,{childList:true,subtree:true,characterData:true});if(P.ln==='en')setLang()}
+let ac;
+function drawTips(){
+  const gp=(x,y,s)=>`<path d="M${x} ${y-s}L${x+s*.8} ${y}L${x} ${y+s}L${x-s*.8} ${y}Z" fill="var(--acc)" stroke="var(--fg)" stroke-width="1"/>`;
+  const xp=(x,y,s)=>`<path d="M${x-s} ${y-s}L${x+s} ${y+s}M${x+s} ${y-s}L${x-s} ${y+s}" stroke="var(--fg)" stroke-width="1.7" stroke-linecap="round" opacity=".75"/>`;
+  const q=(h,x,y)=>`<rect x="${x}" y="${y}" width="28" height="28" style="fill:hsl(${h} var(--rs) var(--rl))"/>`;
+  const cell=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="3" style="fill:color-mix(in srgb,var(--fg) 8%,transparent)" stroke="var(--fg)" stroke-opacity=".5"/>`;
+  const s1=q(215,2,2)+q(30,30,2)+q(150,2,30)+q(320,30,30)+'<path d="M2 16H58M2 30H58M2 44H58M16 2V58M30 2V58M44 2V58" stroke="var(--fg)" stroke-opacity=".25"/><rect x="2" y="2" width="56" height="56" fill="none" stroke="var(--fg)" stroke-width="1.5"/>'+gp(23,9,5)+gp(51,23,5)+gp(9,37,5)+gp(37,51,5);
+  let s2='';for(let r=0;r<3;r++)for(let c=0;c<3;c++){const x=3+c*18,y=3+r*18;s2+=cell(x,y,16)+(r===1&&c===1?gp(x+8,y+8,7):xp(x+8,y+8,4))}
+  const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.4" fill="var(--acc)"/>`;
+  const s3=dot(15,9)+dot(39,9)+dot(51,9)+cell(3,17,24)+cell(33,17,24)+xp(15,29,6)+gp(45,29,8);
+  const f=(s,t)=>`<figure><svg viewBox="0 0 60 60" aria-hidden="true">${s}</svg><figcaption>${t}</figcaption></figure>`;
+  $('tips').innerHTML=f(s1,'واحدة بكل صف وعمود ولون')+f(s2,'الجواهر ما تتلامس')+f(s3,'ضغطة = X، ضغطتين = جوهرة');
+}
+const gemS='<svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px" aria-hidden="true"><path d="M12 2.5 20 12 12 21.5 4 12Z" fill="var(--acc)" stroke="var(--fg)" stroke-width="1.3" stroke-linejoin="round"/><path d="M12 2.5 15 12 12 21.5 9 12Z" fill="var(--acc2)" opacity=".75"/></svg>';
+function explain(){
+  if(tm||over||won)return;pend=null;
+  const A=Array.from({length:N},()=>Array(N).fill(1)),G3=[Array(N).fill(0),Array(N).fill(0),Array(N).fill(0)];
+  mk.forEach((row,r)=>row.forEach((v,c)=>{if(v===2){G3[0][r]=G3[1][c]=G3[2][reg[r][c]]=1;for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(!(i===r&&j===c)&&(i===r||j===c||reg[i][j]===reg[r][c]||(Math.abs(i-r)<2&&Math.abs(j-c)<2)))A[i][j]=0}}));
+  mk.forEach((row,r)=>row.forEach((v,c)=>{if(v===1&&sol[r]!==c)A[r][c]=0}));
+  const cand=(t,i)=>{const o=[];for(let a=0;a<N;a++)for(let b=0;b<N;b++)if(A[a][b]&&(t===0?a===i:t===1?b===i:reg[a][b]===i))o.push([a,b]);return o};
+  const en=P.ln==='en',S=(a,e)=>en?e:a,ln=(ax,i)=>ax===0?S('الصف '+(i+1),'row '+(i+1)):S('العمود '+(i+1),'column '+(i+1));
+  let m=null;
+  const bl=[],seen=new Set(),gl=[];
+  mk.forEach((row,r)=>row.forEach((v,c)=>{if(v!==2)return;let any=0;for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(!(i===r&&j===c)&&mk[i][j]===0&&(i===r||j===c||reg[i][j]===reg[r][c]||(Math.abs(i-r)<2&&Math.abs(j-c)<2))){any=1;const k=i*N+j;if(!seen.has(k)){seen.add(k);bl.push([i,j])}}if(any)gl.push([r,c])}));
+  if(bl.length){hl=gl;hx=bl;note=S('الجوهرة تمنع صفها وعمودها ولونها والمربعات الملاصقة لها، حتى بالقطر. المربعات المحاطة بالأحمر ممنوعة، حط عليها X (أو اضغط تطبيق وأنا أسويها). هذا التلميح مجاني.','A gem blocks its row, its column, its color and every square touching it, even diagonally. The red-outline squares are blocked \u2014 put an X on them (or press Apply). This hint is free.');pend={x:bl.map(a=>a.slice())};draw();return}
+  if(eh<=0){note=S('خلصت محاولات التلميح في هذي المرحلة.','You have no hints left in this level.');draw();return}
+  for(let t=0;t<3&&!m;t++)for(let i=0;i<N&&!m;i++){
+    if(G3[t][i])continue;const L=cand(t,i);
+    if(L.length===1){hl=[L[0]];m=t<2?S(`${t?'العمود':'الصف'} ${i+1} ما فيه جوهرة، وباقي مربعاته ممنوعة (بسبب جوهرة بنفس ${t?'الصف':'العمود'} أو اللون أو ملاصقة لها، أو بعلامات X الصحيحة الي حطيتها). فما بقي إلا المربع المضيء.`,`${t?'Column':'Row'} ${i+1} has no gem yet, and all its other squares are blocked (by a gem in the same ${t?'row':'column'} or color, touching it, or crossed out by your correct X marks). So the highlighted square must be the gem.`):S('هذا اللون ما فيه جوهرة، وباقي مربعاته ممنوعة (بسبب جوهرة بنفس الصف أو العمود أو ملاصقة لها، أو بعلامات X الصحيحة الي حطيتها). فما بقي إلا المربع المضيء.','This color has no gem yet, and all its other squares are blocked (by a gem in the same row or column, touching it, or crossed out by your correct X marks). So the highlighted square must be the gem.')}
+  }
+  for(let g=0;g<N&&!m;g++){if(G3[2][g])continue;const L=cand(2,g);if(!L.length)continue;
+    for(const ax of[0,1]){const k=L[0][ax];if(!m&&L.every(p=>p[ax]===k)){const X=cand(ax,k).filter(p=>reg[p[0]][p[1]]!==g&&mk[p[0]][p[1]]!==1);if(X.length){hl=L;hx=X;m=S(`كل المربعات الصالحة لهذا اللون (المضيئة) في ${ln(ax,k)}، فجوهرته أكيد فيه. إذن باقي مربعات ${ln(ax,k)} (المحاطة بالأحمر) ممنوعة، حط عليها X.`,`All the valid squares of this color (highlighted) are in ${ln(ax,k)}, so its gem must be there. That means the rest of ${ln(ax,k)} (red outline) is blocked — put an X on them.`)}}}}
+  for(let ax=0;ax<2&&!m;ax++)for(let i=0;i<N&&!m;i++){if(G3[ax][i])continue;const L=cand(ax,i);if(L.length<2)continue;const q=reg[L[0][0]][L[0][1]];if(L.every(p=>reg[p[0]][p[1]]===q)){const X=cand(2,q).filter(p=>p[ax]!==i&&mk[p[0]][p[1]]!==1);if(X.length){hl=L;hx=X;m=S(`كل المربعات الصالحة في ${ln(ax,i)} (المضيئة) من نفس اللون، فجوهرته أكيد فيها. إذن باقي مربعات هذا اللون (المحاطة بالأحمر) ممنوعة، حط عليها X.`,`All the valid squares in ${ln(ax,i)} (highlighted) are the same color, so that color’s gem must be there. That means the rest of this color (red outline) is blocked — put an X on them.`)}}}
+  const comb=(k,f)=>{(function go(s,a){if(a.length===k){f(a);return}for(let i=s;i<N;i++)go(i+1,[...a,i])})(0,[])};
+  const cap=s=>s[0].toUpperCase()+s.slice(1);
+  const wd=(t,k)=>en?(k===2?'two ':'three ')+['colors','rows','columns'][t]:[['لونين','ثلاثة ألوان'],['صفين','ثلاثة صفوف'],['عمودين','ثلاثة أعمدة']][t][k-2];
+  for(let k=2;k<=3&&!m;k++)comb(k,Sx=>{
+    if(m)return;
+    if(!Sx.some(g=>G3[2][g])){
+      const U=Sx.flatMap(g=>cand(2,g));
+      for(const ax of[0,1]){if(m)break;const R=[...new Set(U.map(p=>p[ax]))];if(R.length!==k)continue;
+        const X=R.flatMap(l=>cand(ax,l)).filter(p=>!Sx.includes(reg[p[0]][p[1]])&&mk[p[0]][p[1]]!==1);
+        if(X.length){hl=U;hx=X;m=S(`${wd(0,k)} (المضيئة) كل مربعاتها الصالحة داخل ${wd(1+ax,k)}: ${R.map(l=>ln(ax,l)).join(' و ')}. جواهر هذي الألوان بتاخذ هالأماكن كلها، فباقي المربعات الصالحة هناك (المحاطة بالأحمر) ممنوعة. حط عليها X.`,`${cap(wd(0,k))} (highlighted) have all their valid squares inside ${wd(1+ax,k)}: ${R.map(l=>ln(ax,l)).join(' and ')}. Their gems will use up those spots, so the other valid squares there (red outline) are blocked. Put an X on them.`)}}
+    }
+    for(const ax of[0,1]){if(m)break;if(Sx.some(i=>G3[ax][i]))continue;
+      const V=Sx.flatMap(i=>cand(ax,i)),Gs=[...new Set(V.map(p=>reg[p[0]][p[1]]))];if(Gs.length!==k)continue;
+      const X=Gs.flatMap(g=>cand(2,g)).filter(p=>!Sx.includes(p[ax])&&mk[p[0]][p[1]]!==1);
+      if(X.length){hl=V;hx=X;m=S(`${wd(1+ax,k)} (${Sx.map(i=>ln(ax,i)).join(' و ')}) كل مربعاتها الصالحة (المضيئة) من ${wd(0,k)} فقط. جواهرها بتكون لهالألوان، فباقي مربعات هالألوان (المحاطة بالأحمر) ممنوعة. حط عليها X.`,`${cap(wd(1+ax,k))} (${Sx.map(i=>ln(ax,i)).join(' and ')}) have all their valid squares (highlighted) in just ${wd(0,k)}. Their gems must come from those colors, so the rest of those colors (red outline) is blocked. Put an X on them.`)}}
+  });
+  if(!m){
+    const PP=Array.from({length:N},()=>Array(N).fill(0));mk.forEach((row,r)=>row.forEach((v,c)=>{if(v===2)PP[r][c]=1}));
+    let bw=null;const ws=[];
+    for(let r0=0;r0<N;r0++)for(let c0=0;c0<N;c0++){
+      if(!A[r0][c0]||PP[r0][c0]||mk[r0][c0]===1)continue;
+      const B=A.map(x=>x.slice()),Q=PP.map(x=>x.slice()),pl=[[...G3[0]],[...G3[1]],[...G3[2]]];
+      const putB=(r,c)=>{Q[r][c]=1;pl[0][r]=pl[1][c]=pl[2][reg[r][c]]=1;for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(!(i===r&&j===c)&&(i===r||j===c||reg[i][j]===reg[r][c]||(Math.abs(i-r)<2&&Math.abs(j-c)<2)))B[i][j]=0};
+      putB(r0,c0);let st=0,hit=null;
+      for(;!hit;){let prog=0;
+        for(let t=0;t<3&&!hit;t++)for(let i=0;i<N&&!hit;i++){
+          if(pl[t][i])continue;
+          const L=[];for(let a=0;a<N;a++)for(let b=0;b<N;b++)if(B[a][b]&&(t===0?a===i:t===1?b===i:reg[a][b]===i))L.push([a,b]);
+          if(!L.length){hit=[t,i];break}
+          if(L.length===1){putB(L[0][0],L[0][1]);prog=1;continue}
+          const rs=new Set(L.map(a=>a[0])),cs=new Set(L.map(a=>a[1])),qs=new Set(L.map(a=>reg[a[0]][a[1]])),kl=(a,b)=>{if(B[a][b]&&!Q[a][b]){B[a][b]=0;prog=1}};
+          if(t===2){if(rs.size===1)for(let b=0;b<N;b++)if(reg[L[0][0]][b]!==i)kl(L[0][0],b);if(cs.size===1)for(let a=0;a<N;a++)if(reg[a][L[0][1]]!==i)kl(a,L[0][1])}
+          else if(qs.size===1){const q=[...qs][0];for(let a=0;a<N;a++)for(let b=0;b<N;b++)if(reg[a][b]===q&&(t===0?a!==i:b!==i))kl(a,b)}
+        }
+        if(hit||!prog)break;st++;
+      }
+      if(hit){ws.push({r:r0,c:c0,hit,st});if(!bw||st<bw.st)bw={r:r0,c:c0,hit,st}}
+    }
+    if(bw){
+      const[t,i]=bw.hit,gn=t===2?S('اللون المضيء','the highlighted color'):ln(t,i);
+      hl=[];if(t===2)for(let a=0;a<N;a++)for(let b=0;b<N;b++)if(reg[a][b]===i)hl.push([a,b]);
+      hx=ws.filter(w=>w.st<=bw.st+1).slice(0,8).map(w=>[w.r,w.c]);
+      m=S(`جرب بذهنك: لو حطيت جوهرة في أي مربع من المربعات المحاطة بالأحمر وكملت تشطب الممنوع، اللوحة تخرب (مثلاً ${gn} ما يبقى له مكان للجوهرة). فكلها ممنوعة، اضغط تطبيق وأنا أحط عليها X.`,`Try it in your head: if you put a gem on any red-outline square and keep crossing out what is blocked, the board breaks (for example ${gn} is left with no place for its gem). So all of them are blocked — press Apply and I’ll put an X on them.`);
+    }
+  }
+  if(!m){note=S('ما لقيت خطوة وحدة واضحة الحين. اشطب الممنوع بـ X وجرب التلميح بعدها، أو استخدم زر الجوهرة.','No single clear step right now. Cross out blocked squares with X and try again, or use the gem button.');draw();return}
+  eh--;score=Math.max(0,score-50);note=m;pend=hx.length?{x:hx.map(a=>a.slice())}:hl.length===1?{g:hl[0].slice()}:null;draw();
+}
+function saveGame(){
+  if(tm||daily)return;
+  if(won||over){if(P.gs){P.gs=null;sv()}return}
+  P.gs={lv:level,N,reg,sol,mk,lives,score,combo,hints,eh,usedH,cm,gr:grd,el:Math.round((Date.now()-t0)/1000)};sv();
+}
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const cv=$('cf'),x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight;
+  const cols=[...HUES.map(h=>`hsl(${h} 70% 55%)`),'#f3d58b','#ffffff'];
+  const ps=Array.from({length:130},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,s:5+Math.random()*7,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,c:cols[Math.floor(Math.random()*cols.length)],sh:Math.random()<.35}));
+  let t=0;
+  (function f(){
+    x.clearRect(0,0,W,H);t++;
+    ps.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.globalAlpha=Math.max(0,1-t/150);if(p.sh){x.beginPath();x.moveTo(0,-p.s);x.lineTo(p.s*.7,0);x.lineTo(0,p.s);x.lineTo(-p.s*.7,0);x.fill()}else x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore()});
+    if(t<150)requestAnimationFrame(f);else x.clearRect(0,0,W,H);
+  })();
+}
+function applyHint(){
+  if(!pend||over||won||tm)return;
+  const p=pend;pend=null;note='';
+  if(p.g){const[r,c]=p.g;if(mk[r][c]!==2){mk[r][c]=2;fx={r,c,k:'pop'};snd('ok')}}
+  else if(p.x){p.x.forEach(([r,c])=>{if(mk[r][c]===0)mk[r][c]=1});snd('x')}
+  draw();
+}
+function showMenu(){
+  $('snote').hidden=SOK;
+  tm=false;daily=false;
+  $('mlv').textContent='المرحلة '+level+' · ★ '+stars();
+  $('mst').textContent=(P.gs&&P.gs.lv===level?'▶ تابع المرحلة '+level:'▶ ابدأ المرحلة '+level);void '▶ ابدأ المرحلة '+level;
+  $('dly').textContent='📅 التحدي اليومي'+(P.dl===dkey()?' ✓':'');
+  $('thb').textContent='🎨 الثيمات';$('mpb').textContent='🗺 الخريطة';
+  ov('winov',0);ov('lose',0);ov('menu',1);
+}
+function menuInit(){
+  ['dly','mpb','thb','stb2'].forEach(id=>$('mbox').appendChild($(id)));
+  $('stb2').onclick=()=>$('stb').click();
+  $('mst').onclick=()=>{daily=false;tm=false;start()};
+  $('exitb').onclick=showMenu;$('apply').onclick=applyHint;
+  $('exitb').textContent='🏠 الرئيسية';
+  const tb=$('topbar'),sp=document.createElement('span');sp.style.flex='1';
+  const sp2=sp.cloneNode();tb.append($('exitb'),sp,$('sub'),sp2,$('snd'),$('stb'),$('hlp'));
+  const st=document.createElement('div');st.id='stat';$('hp').before(st);st.append($('hp'),$('sc'),$('tmr'));
+  const h2=document.createElement('button');h2.id='hint2';h2.onclick=explain;$('botbar').append($('hint'),h2,$('clr'),$('nw'));
+  document.querySelector('.rules').remove();
+  drawTips();
+  document.querySelectorAll('.act').forEach(a=>{if(!a.children.length)a.style.display='none'});
+}
+let pend=null,eh=3,hl=[],hx=[],cm=[0,1,2,3,4,5,6,7,8];
+function pickColors(n,g){
+  const adj=new Set(),add=(a,b)=>{if(a!==b)adj.add(Math.min(a,b)*10+Math.max(a,b))};
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(c+1<n)add(g[r][c],g[r][c+1]);if(r+1<n)add(g[r][c],g[r+1][c])}
+  const pairs=[...adj].map(k=>[Math.floor(k/10),k%10]),d=(a,b)=>{const x=Math.abs(HUES[a]-HUES[b]);return Math.min(x,360-x)};
+  let best=[...Array(HUES.length).keys()],bs=-1;
+  for(let t=0;t<400;t++){const p=shuf([...Array(HUES.length).keys()]),s=Math.min(...pairs.map(([a,b])=>d(p[a],p[b])));if(s>bs){bs=s;best=p}}
+  return best;
+}
+function sizeFor(l){return l<=2?5:l<=4?6:l<=6?7:l<=8?8:9}
+function getBest(){try{return +localStorage.getItem('jwb')||0}catch(e){return 0}}
+function setBest(v){try{localStorage.setItem('jwb',String(v))}catch(e){}}
+function vib(type){try{if(P.vb&&navigator.vibrate)navigator.vibrate(type==='x'?15:type==='ok'?25:type==='bad'?[60,40,60]:type==='win'?[40,40,40,40,120]:200)}catch(e){}}
+function snd(type){
+  vib(type);if(muted)return;
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    if(type==='x'){const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime;o.type='sine';o.frequency.setValueAtTime(700,s);o.frequency.exponentialRampToValueAtTime(260,s+.08);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.14,s+.008);g.gain.exponentialRampToValueAtTime(.0001,s+.1);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+.12);return}
+    const seq={x:[[430,0,.045],[330,.03,.05]],ok:[[660,0,.09],[880,.09,.16]],bad:[[220,0,.14],[150,.12,.24]],win:[[523,0,.12],[659,.12,.12],[784,.24,.12],[1046,.36,.2],[1318,.5,.2],[1568,.64,.45]],lose:[[392,0,.2],[330,.2,.2],[262,.4,.2],[196,.6,.45]]}[type];
+    seq.forEach(([f,t,d])=>{
+      const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;
+      o.type=type==='bad'?'sawtooth':'sine';o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.16,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+d);
+      o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d+.05);
+    });
+    
+  }catch(e){}
+}
+function solve(n,g){
+  const cols=[],uc=Array(n).fill(0),ur=Array(n).fill(0);
+  (function bt(r){
+    if(r===n)return true;
+    for(let c=0;c<n;c++){
+      const q=g[r][c];
+      if(uc[c]||ur[q]||(r&&Math.abs(c-cols[r-1])<2))continue;
+      cols[r]=c;uc[c]=ur[q]=1;
+      if(bt(r+1))return true;
+      uc[c]=ur[q]=0;
+    }
+    return false;
+  })(0);
+  return cols;
+}
+const gem='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 12 12 21.5 4 12Z" fill="var(--acc)" stroke="var(--fg)" stroke-width="1.3" stroke-linejoin="round"/><path d="M12 2.5 15 12 12 21.5 9 12Z" fill="var(--acc2)" opacity=".75"/></svg>';
+
+function conflicts(){
+  const P=[];
+  mk.forEach((row,r)=>row.forEach((v,c)=>{if(v===2)P.push([r,c])}));
+  const bad=new Set();
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
+    const[a,b]=P[i],[c,d]=P[j];
+    if(a===c||b===d||reg[a][b]===reg[c][d]||(Math.abs(a-c)<2&&Math.abs(b-d)<2)){bad.add(a*N+b);bad.add(c*N+d)}
+  }
+  return{P,bad};
+}
+function draw(){
+  const b=document.getElementById('b');
+  b.style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;b.style.gridTemplateRows=`repeat(${N},minmax(0,1fr))`;
+  const{P:G,bad}=conflicts();if(tm)while(ts<TS.length&&tOk(TS[ts]))ts++;
+  won=G.length===N&&bad.size===0;
+  b.innerHTML='';
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    const q=reg[r][c],el=document.createElement('button');
+    const sh=(r,c,q)=>{const t='color-mix(in srgb,var(--fg) 22%,transparent)';const w=(y,x,dx,dy)=>{if(y<0||x<0||y>=N||x>=N)return null;return reg[y][x]===q?`inset ${dx}px ${dy}px 0 0 ${t}`:`inset ${dx*3}px ${dy*3}px 0 0 var(--fg)`};return[w(r-1,c,0,1),w(r,c+1,-1,0),w(r+1,c,0,-1),w(r,c-1,1,0)].filter(Boolean).join(',')};
+    el.className='c'+(bad.has(r*N+c)?' bad':'')+(fx&&fx.r===r&&fx.c===c?' '+fx.k:'')+((tgt(r,c)||hl.some(a=>a[0]===r&&a[1]===c))?' hint':'')+(hx.some(a=>a[0]===r&&a[1]===c)?' bad':'');
+    el.style.background=`hsl(calc(${HUES[cm[q]]} + var(--hs,0)) var(--rs) var(--rl))`;
+    el.style.boxShadow=sh(r,c,q);if(P.cb)el.style.backgroundImage=PAT[q%PAT.length];
+    
+    el.setAttribute('aria-label',P.ln==='en'?'Cell '+(r+1)+','+(c+1):`صف ${r+1} عمود ${c+1}`);
+    el.innerHTML=mk[r][c]===2?gem:mk[r][c]===1?'<svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="var(--fg)" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>':'';
+    el.dataset.r=r;el.dataset.c=c;el.onclick=e=>{if(e.detail===0&&!won)tap(r,c)};
+    b.appendChild(el);
+  }
+  if(won&&!wp&&tm){wp=true;snd('win');confetti();setTimeout(()=>{if(won){$('stars').textContent='';$('wp2').textContent='طريقة التفكير: ١) دور على لون أو صف أو عمود ما بقي فيه إلا خيار واحد. ٢) كل ما تحط جوهرة، اشطب بـ X صفها وعمودها وجيرانها. ٣) كرر لين تخلص اللوحة.';$('nextb').textContent='ابدأ المرحلة '+level;ov('winov',1)}},900)}else if(won&&!wp){wp=true;tsec=Math.round((Date.now()-t0)/1000);score+=lives*150+N*100;if(score>getBest())setBest(score);snd('win');confetti();document.querySelectorAll('#b .c svg:not(.x)').forEach((s,i)=>s.style.animationDelay=i*90+'ms');setTimeout(()=>{if(won){const st=Math.max(1,3-(3-lives)-(usedH?1:0)-(tsec>N*20?1:0));if(!daily){P.st[level]=Math.max(P.st[level]||0,st);if(level+1>P.lv){P.lv=level+1;P.base=score}}else P.dl=dkey();sv();document.getElementById('stars').textContent='★'.repeat(st)+'☆'.repeat(3-st);document.getElementById('wp2').textContent='النقاط '+score+(daily?' · خلص لغز اليوم':' · المرحلة '+(level+1)+' تنتظرك');document.getElementById('wp2').textContent+=' · ⏱ '+fmt(tsec);document.getElementById('nextb').textContent=daily?'العودة للمراحل':'المرحلة التالية';document.getElementById('winov').hidden=false}},1000)}fx=null;hl=[];hx=[];b.classList.toggle('won',won);document.getElementById('sc').innerHTML='النقاط <b>'+score+'</b> · الأفضل <b>'+Math.max(getBest(),score)+'</b>';document.getElementById('hp').innerHTML=[0,1,2].map(i=>'<span class="'+(i<lives?'':'l')+'">♥</span>').join('');$('cs').innerHTML=[...Array(N).keys()].sort((a,b)=>{const f=q=>+G.some(([r,c])=>reg[r][c]===q);return f(b)-f(a)||a-b}).map(q=>{const d=G.some(([r,c])=>reg[r][c]===q);return`<span class="chip${d?' on':''}" style="background:hsl(calc(${HUES[cm[q]]} + var(--hs,0)) var(--rs) var(--rl))">${d?gem:''}</span>`}).join('')+`<small>${G.length}/${N}</small>`;$('tips').style.display=tm?'none':'';$('tp').hidden=!tm;$('tpt').textContent=tm&&TS[ts]?TS[ts].t:'';$('hp').style.display=tm?'none':'';$('sc').style.display=tm?'none':'';$('apply').hidden=!pend;$('hint2').textContent='💡 '+eh;$('hint').innerHTML=gemS+' '+hints;$('hint').title='💡 '+hints;document.getElementById('lose').hidden=!over;saveGame();document.getElementById('msg').textContent=note&&!won?note:won?'أحسنت، حليت اللغز.':'';
+}
+function start(fresh){$('menu').hidden=true;pend=null;
+  document.getElementById('winov').hidden=true;N=tm?4:daily?7:sizeFor(level);ts=0;const S0=!tm&&!daily&&!fresh&&P.gs&&P.gs.lv===level?P.gs:null;if(S0){reg=S0.reg;sol=S0.sol;N=S0.N}else if(tm){reg=TREG;sol=TSOL}else{rng=daily?seeded():Math.random;reg=make(N,...target(level,daily));rng=Math.random;sol=solve(N,reg)}cm=pickColors(N,reg);score=daily?0:base;combo=0;lives=3;hints=2;usedH=false;eh=3;t0=Date.now();over=false;note='';last=null;wp=false;fx=null;
+  mk=Array.from({length:N},()=>Array(N).fill(0));
+  document.getElementById('sub').textContent=`لوحة ${N}×${N} · المرحلة ${level}`;
+  $('dly').textContent=daily?'↩ المراحل':'📅 اليومي';if(tm)$('sub').textContent='الدرس التعليمي';else if(daily)$('sub').textContent='اللغز اليومي · 7×7'+(P.dl===dkey()?' ✓':'');
+  if(!tm)$('sub').textContent=daily?'اللغز اليومي'+(P.dl===dkey()?' ✓':''):'المرحلة '+level;
+  if(S0){mk=S0.mk.map(r=>r.slice());score=S0.score;combo=S0.combo;lives=S0.lives;hints=S0.hints;eh=S0.eh;usedH=S0.usedH;cm=S0.cm;grd=S0.gr||grd;t0=Date.now()-S0.el*1000}
+  if(!tm)$('sub').textContent+=' · '+dname();
+  [...document.querySelectorAll('#lv button')].forEach(x=>x.setAttribute('aria-pressed',x.dataset.n==N));
+  draw();
+}
+const lv=document.getElementById('lv');
+[5,6,7,8].forEach(n=>{
+  const x=document.createElement('button');
+  x.textContent=n+'×'+n;x.dataset.n=n;
+  x.onclick=()=>{N=n;start()};
+  lv.appendChild(x);
+});
+document.getElementById('nw').onclick=start;document.getElementById('again').onclick=()=>document.getElementById('clr').click();document.getElementById('nextb').onclick=()=>{if(tm){tm=false;P.tl=1;sv();showMenu();return}else if(daily){daily=false;showMenu();return}else{level++;base=score}start()};document.getElementById('snd').onclick=e=>{muted=!muted;P.mu=+muted;sv();e.currentTarget.textContent=muted?'🔇':'🔊'};
+(function(){
+  const b=document.getElementById('b');
+  let down=null,drag=false;
+  const at=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);const c=t&&t.closest?t.closest('.c'):null;return c&&b.contains(c)?[+c.dataset.r,+c.dataset.c]:null};
+  const paint=p=>{if(!p)return;pend=null;const v=mk[p[0]][p[1]];if((mode===1&&v===0)||(mode===0&&v===1)){mk[p[0]][p[1]]=mode;if(mode===1)snd('x');draw()}};
+  b.addEventListener('pointerdown',e=>{if(won)return;down=at(e);drag=false;if(down){mode=mk[down[0]][down[1]]===1?0:1;b.setPointerCapture(e.pointerId)}});
+  b.addEventListener('pointermove',e=>{
+    if(!down||won)return;
+    const p=at(e);if(!p)return;
+    if(!drag&&(p[0]!==down[0]||p[1]!==down[1])){drag=true;paint(down)}
+    if(drag)paint(p);
+  });
+  b.addEventListener('pointerup',()=>{
+    if(down&&!drag&&!won)tap(down[0],down[1]);
+    down=null;drag=false;
+  });
+  b.addEventListener('pointercancel',()=>{down=null;drag=false});
+})();
+document.getElementById('clr').onclick=()=>{mk=Array.from({length:N},()=>Array(N).fill(0));score=daily?0:base;combo=0;lives=3;hints=2;usedH=false;eh=3;t0=Date.now();document.getElementById('winov').hidden=true;over=false;note='';last=null;wp=false;fx=null;draw()};
+const TH=[['الكلاسيك',0],['زمرد',5,'#1f9d78','#c9f5e3',-50],['ياقوت',12,'#d03a5a','#ffd3dc',150],['أرجوان',24,'#8e5bd6','#e6d6ff',70]];
+const $=id=>document.getElementById(id);
+const stars=()=>Object.values(P.st).reduce((a,b)=>a+b,0);
+function applyTh(){const t=TH[P.th]||TH[0];$('th').textContent=t[2]?`html:root:root{--acc:${t[2]};--acc2:${t[3]};--hs:${t[4]}}`:''}
+function ov(id,s){$(id).hidden=!s}
+function renderTh(){$('thl').innerHTML='';TH.forEach((t,i)=>{const b=document.createElement('button'),lock=stars()<t[1];b.textContent=t[0]+(i===P.th?' ✓':lock?' 🔒 '+t[1]+'★':'');b.disabled=lock;b.onclick=()=>{P.th=i;sv();applyTh();renderTh()};$('thl').appendChild(b)});$('thn').textContent='نجومك: '+stars()+' ★'}
+function renderSet(){$('s5').textContent=P.ln==='en'?'Language: English (tap for Arabic)':'اللغة: العربية (English)';$('s1').textContent='الصوت: '+(muted?'مغلق':'مفتوح');$('s2').textContent='الاهتزاز: '+(P.vb?'مفتوح':'مغلق');$('s4').textContent='نقوش الألوان: '+(P.cb?'مفتوح':'مغلق')}
+$('hint').onclick=()=>{if(tm||over||won||hints<=0)return;const r=mk.findIndex(row=>!row.includes(2));if(r<0)return;hints--;usedH=true;score=Math.max(0,score-100);note='تلميح: المربع المضيء صحيح (−١٠٠ نقطة)';fx={r,c:sol[r],k:'hint'};pend={g:[r,sol[r]]};draw()};
+$('dly').onclick=()=>{daily=true;tm=false;start()};
+$('thb').onclick=()=>{renderTh();ov('thov',1)};
+$('stb').onclick=()=>{renderSet();ov('stov',1)};
+$('hlp').onclick=()=>{tm=true;start()};
+$('tutok').onclick=()=>{P.tu=1;sv();ov('tut',0)};
+$('s1').onclick=()=>{muted=!muted;P.mu=+muted;sv();$('snd').textContent=muted?'🔇':'🔊';renderSet()};
+$('s2').onclick=()=>{P.vb=P.vb?0:1;sv();renderSet()};
+$('s3').onclick=()=>{Object.assign(P,{lv:1,base:0,st:{},th:0,dl:'',tl:0,gs:null});tm=true;sv();applyTh();level=1;base=0;daily=false;ov('stov',0);start()};
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function renderMap(){const m=$('mpg');m.innerHTML='';for(let n=1;n<=30;n++){const b=document.createElement('button'),s=P.st[n]||0,lock=n>P.lv;b.disabled=lock;b.innerHTML=(lock?'🔒':n)+'<br><small>'+'★'.repeat(s)+'☆'.repeat(3-s)+'</small>';b.onclick=()=>{ov('mpov',0);tm=false;daily=false;level=n;base=n===P.lv?P.base:0;start()};m.appendChild(b)}$('mpn').textContent='نجومك: '+stars()+' ★'}
+$('mpb').onclick=()=>{if(tm)return;renderMap();ov('mpov',1)};
+$('s4').onclick=()=>{P.cb=P.cb?0:1;sv();renderSet();draw()};
+setInterval(()=>{$('tmr').textContent=(tm||won||over)?'':'⏱ '+fmt(Math.round((Date.now()-t0)/1000))+' · الهدف '+fmt(N*20)},500);
+document.querySelectorAll('.cls').forEach(b=>b.onclick=()=>ov(b.dataset.o,0));
+applyTh();$('snd').textContent=muted?'🔇':'🔊';
+tm=!P.tl;$('tps').onclick=()=>{tm=false;P.tl=1;sv();showMenu()};
+$('s5').onclick=()=>{P.ln=P.ln==='en'?'ar':'en';sv();setLang();renderSet()};
+menuInit();setupLang();
+if(tm)start();else showMenu();
+</script>
+</body>
+</html>
