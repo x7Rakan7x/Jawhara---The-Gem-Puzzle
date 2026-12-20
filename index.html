@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1a22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="جوهرة">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>جوهرة</title>
 <meta name="claude:search" content="لعبة ألغاز منطقية على شبكة ملونة: ضع جوهرة واحدة في كل صف وعمود ومنطقة لونية بدون أن تتلامس الجواهر. تصميم هادئ وأنيق بالعربية مع أربعة مستويات. تشبه ألعاب Queens وSudoku ولغز المناطق.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
@@ -20,7 +28,7 @@ h1{margin:0;font-size:28px;font-weight:600;letter-spacing:0}
 .lv button,.act button,#lose button,#winov button,.ov button{font:inherit;border:1.5px solid var(--fg);background:transparent;color:var(--fg);border-radius:999px;padding:7px 16px;cursor:pointer}
 .lv button[aria-pressed="true"]{background:var(--btn);color:var(--btnfg)}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#b{display:grid;direction:ltr;width:min(94vw,460px);aspect-ratio:1;border:3px solid var(--fg);border-radius:10px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#b{display:grid;direction:ltr;width:min(94vw,460px);aspect-ratio:1;border:3px solid #f4f7f9;border-radius:10px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .c{position:relative;min-width:0;min-height:0;overflow:hidden;border:0;padding:0;margin:0;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--fg);font:inherit}
 .c svg{position:absolute;inset:19%;width:62%;height:62%}
 .c.bad{outline:3px solid var(--bad);outline-offset:-3px}
@@ -44,7 +52,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .ov{position:fixed;inset:0;z-index:6;background:color-mix(in srgb,var(--bg) 95%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;animation:fade .3s}.ov[hidden]{display:none}.ov h2{margin:0;font-size:28px}.ov p{margin:0;color:var(--mut);max-width:340px;line-height:1.9}.ov button:disabled{opacity:.45}
 .tp{max-width:420px;border:1.5px solid var(--acc);border-radius:12px;padding:12px 14px;text-align:center;line-height:1.9;font-size:15px}.tp[hidden]{display:none}.tp button{font:inherit;font-size:13px;border:1.5px solid var(--fg);background:transparent;color:var(--fg);border-radius:999px;padding:3px 14px;margin-top:6px;cursor:pointer}
 .mg{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:340px;max-height:55vh;overflow:auto}.mg button{padding:6px 0;line-height:1.3;min-width:54px}.mg small{color:var(--acc)}
-html:root:root{--rs:52%;--rl:78%}@media (prefers-color-scheme:dark){html:root:root:not([data-theme="light"]){--rs:46%;--rl:34%}}
+html:root:root{--rs:72%;--rl:60%}@media (prefers-color-scheme:dark){html:root:root:not([data-theme="light"]){--rs:64%;--rl:44%}}
 .cs{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;direction:ltr}.chip{width:30px;height:30px;border-radius:8px;border:2px solid var(--fg);display:flex;align-items:center;justify-content:center;transition:opacity .2s}.chip.on{opacity:.4}.chip svg{width:70%;height:70%}.cs small{color:var(--mut);margin-inline-start:6px}
 #menu{background:var(--bg)}#mbox{display:flex;flex-direction:column;gap:12px;width:min(86vw,320px)}#mbox button{font-size:18px;padding:13px 18px}#mst{background:var(--btn);color:var(--btnfg)}
 #topbar{display:flex;align-items:center;gap:8px;width:min(94vw,460px)}#topbar button{font:inherit;font-size:14px;border:1.5px solid var(--fg);background:transparent;color:var(--fg);border-radius:999px;padding:5px 12px;cursor:pointer}
@@ -567,7 +575,7 @@ function draw(){
   b.innerHTML='';
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){
     const q=reg[r][c],el=document.createElement('button');
-    const sh=(r,c,q)=>{const t='color-mix(in srgb,var(--fg) 22%,transparent)';const w=(y,x,dx,dy)=>{if(y<0||x<0||y>=N||x>=N)return null;return reg[y][x]===q?`inset ${dx}px ${dy}px 0 0 ${t}`:`inset ${dx*3}px ${dy*3}px 0 0 var(--fg)`};return[w(r-1,c,0,1),w(r,c+1,-1,0),w(r+1,c,0,-1),w(r,c-1,1,0)].filter(Boolean).join(',')};
+    const sh=(r,c,q)=>{const t='rgba(255,255,255,.3)';const w=(y,x,dx,dy)=>{if(y<0||x<0||y>=N||x>=N)return null;return reg[y][x]===q?`inset ${dx}px ${dy}px 0 0 ${t}`:`inset ${dx*3}px ${dy*3}px 0 0 #f4f7f9`};return[w(r-1,c,0,1),w(r,c+1,-1,0),w(r+1,c,0,-1),w(r,c-1,1,0)].filter(Boolean).join(',')};
     el.className='c'+(bad.has(r*N+c)?' bad':'')+(fx&&fx.r===r&&fx.c===c?' '+fx.k:'')+((tgt(r,c)||hl.some(a=>a[0]===r&&a[1]===c))?' hint':'')+(hx.some(a=>a[0]===r&&a[1]===c)?' bad':'');
     el.style.background=`hsl(calc(${HUES[cm[q]]} + var(--hs,0)) var(--rs) var(--rl))`;
     el.style.boxShadow=sh(r,c,q);if(P.cb)el.style.backgroundImage=PAT[q%PAT.length];
@@ -644,6 +652,28 @@ tm=!P.tl;$('tps').onclick=()=>{tm=false;P.tl=1;sv();showMenu()};
 $('s5').onclick=()=>{P.ln=P.ln==='en'?'ar':'en';sv();setLang();renderSet()};
 menuInit();setupLang();
 if(tm)start();else showMenu();
+</script>
+<script>
+/* PWA: offline support + "install the game" button (only when the page is opened on its own, not inside itch.io's frame) */
+(()=>{
+  if(window.top!==window)return;
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+    addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+  }
+  const mbox=document.getElementById('mbox');if(!mbox)return;
+  const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+  if(standalone)return;
+  const IOSMSG='\u0639\u0644\u0649 \u0627\u0644\u0622\u064a\u0641\u0648\u0646: \u0627\u0636\u063a\u0637 \u0632\u0631 \u0627\u0644\u0645\u0634\u0627\u0631\u0643\u0629 \u0641\u064a Safari\u060c \u062b\u0645 \u00ab\u0623\u0636\u0641 \u0625\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629\u00bb.';
+  const BTN='\ud83d\udcf2 \u062b\u0628\u0651\u062a \u0627\u0644\u0644\u0639\u0628\u0629';
+  try{PH.push([BTN.slice(3),'Install the game'],[IOSMSG,'On iPhone: tap the Share button in Safari, then \u201cAdd to Home Screen\u201d.']);PH.sort((a,b)=>b[0].length-a[0].length)}catch(e){}
+  const b=document.createElement('button');b.id='inst';b.hidden=true;b.textContent=BTN;mbox.appendChild(b);
+  const p=document.createElement('p');p.className='sub';p.hidden=true;p.style.cssText='max-width:300px;text-align:center;line-height:1.7;margin:0';p.textContent=IOSMSG;mbox.appendChild(p);
+  let dp=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;b.hidden=false});
+  addEventListener('appinstalled',()=>{b.hidden=true;p.hidden=true});
+  b.onclick=async()=>{if(dp){dp.prompt();try{await dp.userChoice}catch(e){}dp=null;b.hidden=true}else{p.hidden=!p.hidden}};
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream)b.hidden=false;
+})();
 </script>
 </body>
 </html>
